@@ -1,3 +1,4 @@
+
 "use client";
 
 import { createContext, useContext, useEffect, useState } from "react";
@@ -10,23 +11,36 @@ export function useTheme() {
 
 export default function ThemeProvider({ children }) {
     const [isDark, setIsDark] = useState(true);
+    const [isLoaded, setIsLoaded] = useState(false);
 
-    function toggleTheme() {
-        setIsDark((prev) => !prev);
-    }
-
+    // 1. Load saved theme from localStorage
     useEffect(() => {
-        setIsDark(localStorage.getItem("isDark") === "true");
+        const savedTheme = localStorage.getItem("isDark");
+
+        if (savedTheme !== null) {
+            setIsDark(savedTheme === "true");
+        }
+
+        setIsLoaded(true);
     }, []);
 
+    // 2. Save theme and update HTML class
     useEffect(() => {
-        localStorage.setItem("isDark", isDark);
+        if (!isLoaded) return;
+
+        localStorage.setItem("isDark", String(isDark));
+
         if (isDark) {
             document.documentElement.classList.add("dark");
         } else {
             document.documentElement.classList.remove("dark");
         }
-    }, [isDark]);
+    }, [isDark, isLoaded]);
+
+    // 3. Toggle theme
+    function toggleTheme() {
+        setIsDark((prev) => !prev);
+    }
 
     return (
         <ThemeContext.Provider value={{ isDark, toggleTheme }}>
